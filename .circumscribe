@@ -1,0 +1,79 @@
+# identifier.circumscribe
+# ---
+# A collection of circumscribe
+# definitions common to working
+# with Minecraft resource
+# identifiers.
+#
+# Licensed under the MIT license.
+# 2026, ivan@rudomotkin.com
+
+# identifier
+# ---
+# A resource identifier in the
+# form of |<namespace>:<path>|.
+#
+# @since 0.1.0
+pat identifier: (namespace * |:| * path) + path
+# namespace
+# ---
+# The namespace part of an
+# identifier, denoted by a
+# sequence of one or more:
+#
+# [a-z0-9_-]
+#
+# Because of the broad definition
+# of a namespace, it is reused in
+# the definiton of 'path'.
+#
+# @since 0.1.0
+pat namespace: (|a|-|z| + |0|-|9| + |_| + |-|) * (|a|-|z| + |0|-|9| + |_| + |-|)...
+# path
+# ---
+# The path part of an identifier,
+# denoted by a sequence of one or
+# more 'namespaces', separated by
+# slashes.
+#
+# @since 0.1.0
+pat path: namespace * (|/| * namespace)...
+# namespace(identifier)
+# ---
+# Return the namespace part of
+# the given 'identifier'.
+#
+# @since 0.1.0
+def namespace(identifier: identifier) -> namespace:
+    match |<namespace: namespace>:<path>| in identifier:
+        namespace
+    else |minecraft|
+# path(identifier)
+# ---
+# Return the path part of
+# the given 'identifier'.
+#
+# @since 0.1.0
+def path(identifier: identifier) -> path:
+    match |<namespace>:<path: path>| in identifier:
+        path
+    else identifier
+# translate(identifier, category)
+# ---
+# Compute a translation key for
+# the given 'category' from the
+# given 'identifier'.
+#
+# @since 0.1.0
+def translate(identifier: identifier, category: any) -> any:
+    |<category>.<namespace(identifier)>.<translate'(path(identifier))>|
+# translate'(identifier, category)
+# ---
+# Substitute all slashes in
+# the given 'path' for dots.
+#
+# @since 0.1.0
+def translate'(tail: path) -> any:
+    match |<head: namespace>/<tail: path>| in tail:
+        |<head>.<translate'(tail)>|
+    else tail
