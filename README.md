@@ -9,5 +9,5 @@ Include the `.circumscribe` as a context
 file in your circumscribe pipeline:
 
 ```bash
-circumscribe ... -c 'https://github.com/Manchick0/identifier.circumscribe/blob/master/.circumscribe'
+curl -L 'https://github.com/Manchick0/identifier.circumscribe/blob/master/identifier.circumscribe?raw=true' > identifier.circumscribe
 ```
